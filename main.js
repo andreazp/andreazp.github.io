@@ -92,7 +92,7 @@
   $("#availability").textContent = D.availability ?? "";
   if (!D.availability) $(".status-chip").remove();
   $("#title-eyebrow").textContent = D.role;
-  $("#year").textContent = new Date().getFullYear();
+  if ($("#year")) $("#year").textContent = new Date().getFullYear();
   // Ticker: the list twice in a row so the loop is seamless
   const tick = D.ticker ?? [];
   $("#ticker").hidden = !tick.length;
@@ -1229,6 +1229,27 @@
     return h("div", { class: "ib-wrap" }, tryBtn, board);
   }
 
+  /* Social icons (inline SVG, inherit currentColor), picked by label or URL */
+  const ICONS = {
+    email: '<path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>',
+    linkedin: '<path fill="currentColor" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.84-2.05 3.78-2.05 4.04 0 4.79 2.6 4.79 6V21h-4v-5.1c0-1.22-.02-2.79-1.7-2.79-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/>',
+    instagram: '<rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/>',
+    artstation: '<path fill="currentColor" d="M1.5 17.2l2.1 3.6a2.4 2.4 0 0 0 2.1 1.2h13.4l-2.8-4.8zM22.5 17.3c0-.48-.15-.93-.4-1.3L14.3 2.5a2.4 2.4 0 0 0-2.1-1.3H8l12.3 21.2 1.9-3.3c.36-.6.3-.95.3-1.8zM12.6 13.6L8.9 7.2l-3.7 6.4z"/>',
+  };
+  const iconKey = (label = "", url = "") => {
+    const t = `${label} ${url}`.toLowerCase();
+    return t.includes("mail") ? "email" : Object.keys(ICONS).find(k => t.includes(k));
+  };
+  // An icon-only link with an accessible name and a hover tooltip; falls back to text if no icon matches.
+  function iconLink(label, href, cls = "icon-link") {
+    const key = iconKey(label, href);
+    const ext = !href.startsWith("mailto:");
+    const a = h("a", { class: cls, href, "aria-label": label, title: label, "data-nav": true, target: ext ? "_blank" : null, rel: ext ? "noopener" : null });
+    if (key) a.innerHTML = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">${ICONS[key]}</svg>`;
+    else a.textContent = `${label} ↗`;
+    return a;
+  }
+
   /* ================= Footer (project pages and other long screens) ================= */
   function renderFooter(el) {
     const c = D.contact ?? {};
@@ -1237,8 +1258,8 @@
         h("p", { class: "footer-name", text: D.name }),
         h("p", { class: "footer-role", text: D.role })),
       h("div", { class: "footer-links" },
-        c.email ? h("a", { href: `mailto:${c.email}`, "data-nav": true, text: c.email }) : null,
-        ...(c.links ?? []).map(l => h("a", { href: l.url, target: "_blank", rel: "noopener", "data-nav": true, text: `${l.label} ↗` }))),
+        c.email ? iconLink(`Email ${c.email}`, `mailto:${c.email}`) : null,
+        ...(c.links ?? []).map(l => iconLink(l.label, l.url))),
       h("p", { class: "footer-copy", text: `© ${new Date().getFullYear()} ${D.name}` }));
   }
   $$("[data-footer]").forEach(renderFooter);
@@ -1316,7 +1337,7 @@
   const ILLU = D.illustration ?? { pieces: [] };
   $("#illu-intro").textContent = ILLU.intro ?? "";
   $("#illu-links").append(...(ILLU.links ?? []).map(l =>
-    h("a", { class: "btn", "data-nav": true, href: l.url, target: "_blank", rel: "noopener", text: `${l.label} ↗` })));
+    iconLink(l.label, l.url, "btn icon-btn")));
   const artFor = (item, big) => item.image
     ? h("img", { src: item.image, alt: item.alt ?? item.title, loading: big ? "eager" : "lazy" })
     : artCanvas(item, big ? 1100 : 600);
@@ -1395,7 +1416,7 @@
     copyBtn,
     h("a", { class: "btn", "data-nav": true, href: `mailto:${D.contact.email}`, text: "Send email" }),
     hasPDF ? cvBtn("", "Download CV") : null,
-    ...D.contact.links.map(l => h("a", { class: "btn", "data-nav": true, href: l.url, target: "_blank", rel: "noopener", text: `${l.label} ↗` })));
+    ...D.contact.links.map(l => iconLink(l.label, l.url, "btn icon-btn")));
 
   /* ================= Overlay (lightbox) ================= */
   const frame = $(".frame");
