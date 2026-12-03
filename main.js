@@ -582,68 +582,103 @@
   lightbox.addEventListener("arrow", e => { fillLightbox(lbIdx + e.detail); Sound.move(); });
   $$("[data-lb]", lightbox).forEach(b => b.addEventListener("click", () => fillLightbox(lbIdx + Number(b.dataset.lb))));
 
-  /* ================= CV ================= */
-  const hasPDF = !!D.cv?.file;
+  /* ================= CV (English / Spanish toggle) ================= */
+  const CV_UI = {
+    en: { download: "Download PDF", experience: "Experience", awards: "Awards & honours", education: "Education",
+          takeIt: "Take it with you", takeItBody: "The same CV as a printable PDF, ready for applicant tracking systems.",
+          open: "Open", at: "at", langLabel: "CV language" },
+    es: { download: "Descargar PDF", experience: "Experiencia", awards: "Premios y reconocimientos", education: "Educación",
+          takeIt: "Llévatelo", takeItBody: "El mismo CV en PDF para imprimir, listo para sistemas de reclutamiento (ATS).",
+          open: "Abrir", at: "en", langLabel: "Idioma del CV" }
+  };
   const downloadIcon = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2v8m0 0 3.5-3.5M8 10 4.5 6.5M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function cvBtn(extraClass = "", label = "Download PDF") {
-    const a = h("a", { class: `btn cv-btn ${extraClass}`.trim(), "data-nav": true, href: D.cv.file, download: true });
+  // The English CV is the base; cv.es overrides any field it defines.
+  const cvFor = lang => {
+    const { es, ...en } = D.cv;
+    return lang === "es" && es ? { ...en, ...es } : en;
+  };
+  let cvLang = D.cv?.es && storage.get("cv-lang") === "es" ? "es" : "en";
+
+  function cvBtn(cv, t, extraClass = "") {
+    const a = h("a", { class: `btn cv-btn ${extraClass}`.trim(), "data-nav": true, href: cv.file, download: true });
     a.insertAdjacentHTML("afterbegin", downloadIcon);
-    a.append(label);
-    if (D.cv.updated) a.append(h("small", { text: D.cv.updated }));
+    a.append(t.download);
+    if (cv.updated) a.append(h("small", { text: cv.updated }));
     return a;
   }
 
-  if (D.cv) {
-    const cv = D.cv;
-    if (hasPDF) $("#cv-head-actions").append(cvBtn("primary"));
+  function renderCV() {
+    const cv = cvFor(cvLang), t = CV_UI[cvLang];
+    const hasPDF = !!cv.file;
+    $("#screen-cv").setAttribute("lang", cvLang === "es" ? "es-MX" : "en");
+
+    const actions = $("#cv-head-actions");
+    actions.replaceChildren();
+    if (D.cv.es) {
+      const seg = h("div", { class: "tab-row cv-lang", role: "group", "aria-label": t.langLabel });
+      for (const [id, label, full] of [["en", "EN", "English"], ["es", "ES", "Español (México)"]]) {
+        const b = h("button", { class: "tab", "data-nav": true, "aria-pressed": String(id === cvLang), "aria-label": full, title: full, lang: id === "es" ? "es-MX" : "en", text: label });
+        b.addEventListener("click", () => {
+          if (id === cvLang) return;
+          cvLang = id; storage.set("cv-lang", id); Sound.move?.();
+          renderCV();
+          $(`.cv-lang [aria-pressed="true"]`)?.focus();
+        });
+        seg.append(b);
+      }
+      actions.append(seg);
+    }
+    if (hasPDF) actions.append(cvBtn(cv, t, "primary"));
 
     const summary = $("#cv-summary");
-    if (cv.summary) summary.textContent = cv.summary; else summary.remove();
+    summary.textContent = cv.summary ?? ""; summary.hidden = !cv.summary;
 
     const focus = $("#cv-focus");
-    if (cv.focus?.length) focus.append(...cv.focus.map(t => h("li", { text: t }))); else focus.remove();
+    focus.replaceChildren(...(cv.focus ?? []).map(x => h("li", { text: x }))); focus.hidden = !cv.focus?.length;
 
     const hl = $("#cv-highlights");
     const awardCount = (cv.awards ?? []).reduce((n, a) => n + (a.items?.length || 1), 0);
-    if (cv.highlights?.length) {
-      hl.append(...cv.highlights.map(x => h("div", { class: "cv-hl" },
-        h("dt", { text: x.label }),
-        h("dd", { text: x.value === "auto" ? String(awardCount) : x.value }))));
-    } else hl.remove();
+    hl.replaceChildren(...(cv.highlights ?? []).map(x => h("div", { class: "cv-hl" },
+      h("dt", { text: x.label }),
+      h("dd", { text: x.value === "auto" ? String(awardCount) : x.value }))));
+    hl.hidden = !cv.highlights?.length;
+
+    $("#cv-exp-h").textContent = t.experience;
+    $("#cv-awards-h").textContent = t.awards;
 
     const years = (a, b) => [a, b].filter(Boolean).join(" — ");
-    $("#cv-experience").append(...(cv.experience ?? []).map((job, i) =>
+    $("#cv-experience").replaceChildren(...(cv.experience ?? []).map((job, i) =>
       h("li", { class: "tl-item", style: `--i:${i}` },
-        h("article", { class: "cv-job", "data-nav": true, tabindex: "0", "aria-label": `${job.role} at ${job.company}, ${years(job.start, job.end)}` },
+        h("article", { class: "cv-job", "data-nav": true, tabindex: "0", "aria-label": `${job.role} ${t.at} ${job.company}, ${years(job.start, job.end)}` },
           h("div", { class: "cv-job-top" },
             h("h4", { text: job.role }),
             h("span", { class: "cv-dates", text: years(job.start, job.end) })),
           h("p", { class: "cv-org" }, job.company, job.location ? h("span", { text: ` · ${job.location}` }) : null),
           job.points?.length ? h("ul", { class: "cv-points" }, ...job.points.map(p => h("li", { text: p }))) : null))));
 
-    if (cv.awards?.length) {
-      $("#cv-awards").append(...cv.awards.map((a, i) => {
-        const inner = [
-          h("span", { class: "cv-award-top" },
-            h("span", { class: "cv-award-icon", "aria-hidden": "true", text: "✦" }),
-            a.year ? h("span", { class: "cv-dates", text: a.year }) : null),
-          h("strong", { class: "cv-award-title", text: a.title }),
-          a.by ? h("span", { class: "cv-org", text: a.by }) : null,
-          a.detail ? h("span", { class: "cv-award-detail", text: a.detail }) : null,
-          a.items?.length ? h("ul", { class: "cv-points" }, ...a.items.map(t => h("li", { text: t }))) : null
-        ];
-        const body = a.goto
-          ? h("a", { class: "cv-award has-link", href: `#${a.goto}`, "data-goto": a.goto, "data-nav": true }, ...inner,
-              h("span", { class: "cv-award-cta", text: `${a.cta || "Open"} →` }))
-          : h("div", { class: "cv-award", "data-nav": true, tabindex: "0" }, ...inner);
-        return h("li", { style: `--i:${i}` }, body);
-      }));
-    } else $("#cv-awards-wrap").remove();
+    $("#cv-awards").replaceChildren(...(cv.awards ?? []).map((a, i) => {
+      const inner = [
+        h("span", { class: "cv-award-top" },
+          h("span", { class: "cv-award-icon", "aria-hidden": "true", text: "✦" }),
+          a.year ? h("span", { class: "cv-dates", text: a.year }) : null),
+        h("strong", { class: "cv-award-title", text: a.title }),
+        a.by ? h("span", { class: "cv-org", text: a.by }) : null,
+        a.detail ? h("span", { class: "cv-award-detail", text: a.detail }) : null,
+        a.items?.length ? h("ul", { class: "cv-points" }, ...a.items.map(x => h("li", { text: x }))) : null
+      ];
+      const body = a.goto
+        ? h("a", { class: "cv-award has-link", href: `#${a.goto}`, "data-goto": a.goto, "data-nav": true }, ...inner,
+            h("span", { class: "cv-award-cta", text: `${a.cta || t.open} →` }))
+        : h("div", { class: "cv-award", "data-nav": true, tabindex: "0" }, ...inner);
+      return h("li", { style: `--i:${i}` }, body);
+    }));
+    $("#cv-awards-wrap").hidden = !cv.awards?.length;
 
     const side = $("#cv-side");
+    side.replaceChildren();
     if (cv.education?.length) {
       side.append(h("div", { class: "panel cv-block" },
-        h("h3", { class: "eyebrow", text: "Education" }),
+        h("h3", { class: "eyebrow", text: t.education }),
         ...cv.education.map(ed => h("div", { class: "cv-edu" },
           h("h4", { text: ed.title }),
           h("p", { class: "cv-org" }, ed.place, h("span", { text: ` · ${years(ed.start, ed.end)}` })),
@@ -653,15 +688,16 @@
       if (!x.items?.length) continue;
       side.append(h("div", { class: "panel cv-block" },
         h("h3", { class: "eyebrow", text: x.heading }),
-        h("ul", { class: "chips" }, ...x.items.map(t => h("li", { text: t })))));
+        h("ul", { class: "chips" }, ...x.items.map(y => h("li", { text: y })))));
     }
     if (hasPDF) {
       side.append(h("div", { class: "panel cv-block cv-download" },
-        h("h3", { class: "eyebrow", text: "Take it with you" }),
-        h("p", { class: "muted", text: "The same CV as a printable PDF." }),
-        cvBtn()));
+        h("h3", { class: "eyebrow", text: t.takeIt }),
+        h("p", { class: "muted", text: t.takeItBody }),
+        cvBtn(cv, t)));
     }
   }
+  if (D.cv) renderCV();
 
   /* ================= Main menu ================= */
   const menuList = $("#menu-list");
@@ -1415,7 +1451,7 @@
   $("#contact-actions").append(
     copyBtn,
     h("a", { class: "btn", "data-nav": true, href: `mailto:${D.contact.email}`, text: "Send email" }),
-    hasPDF ? cvBtn("", "Download CV") : null,
+    D.cv?.file ? cvBtn(cvFor("en"), { download: "Download CV" }) : null,
     ...D.contact.links.map(l => iconLink(l.label, l.url, "btn icon-btn")));
 
   /* ================= Overlay (lightbox) ================= */
