@@ -645,8 +645,9 @@ main { position: relative; min-height: 0; }
 
 /* ---------- CV ---------- */
 .cv-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.tab-row.cv-lang { width: auto; padding: 3px; }
-.cv-lang .tab { min-height: 34px; padding: 0 14px; font-weight: 600; letter-spacing: 0.04em; }
+.tab-row.lang-switch { width: auto; padding: 3px; flex-wrap: nowrap; }
+.lang-switch .tab { min-height: 34px; padding: 0 14px; font-weight: 600; letter-spacing: 0.04em; }
+.top-lang .tab { min-height: 32px; padding: 0 11px; font-size: 12.5px; }
 #screen-cv [hidden] { display: none; }
 .cv-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
 .cv-summary {
@@ -816,7 +817,12 @@ main { position: relative; min-height: 0; }
   .art { margin-bottom: 10px; }
   .art-award { font-size: 11px; top: 8px; left: 8px; }
   .viewer-thumbs:has(.viewer-thumb-text) { grid-template-columns: 1fr; }
+  .topbar-actions { gap: 6px; }
+  .lang-switch .tab { flex: none; }
+  .top-lang .tab { min-height: 30px; padding: 0 9px; }
 }
+/* Phones: the EN/ES switch needs the room, so only the logo stays in the brand */
+@media (max-width: 430px) { .brand-text { display: none; } }
 
 @media (hover: none) { .hud-bottom .prompts { display: none; } }
 

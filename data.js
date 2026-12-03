@@ -51,7 +51,7 @@ window.PORTFOLIO = {
   cv: {
     file: "assets/CV_AndreaZamudio2026.pdf",   // English PDF (ATS-friendly)
     updated: "2026",                    // optional, shown next to the download button
-    summary: "Videogame developer specializing in UI/UX and object-oriented programming in C#. I design and implement game and app interfaces end to end in Unity and Unreal Engine, bridging the gap between aesthetics and functionality.",
+    summary: "Technical UI Artist: I design interfaces and build them in Unity and Unreal Engine — from layouts, icons and motion to reusable, responsive UI widgets in UMG, Blueprints and C#. My background in art and videogame development lets me bridge aesthetics and functionality.",
 
     experience: [                       // current role first, then newest first
       {
@@ -112,7 +112,7 @@ window.PORTFOLIO = {
     ],
 
     // What you do, shown as chips under the summary.
-    focus: ["UI/UX design", "Motion design", "Illustration", "Gameplay programming"],
+    focus: ["UI/UX design", "UI programming", "Motion design", "Illustration"],
 
     // Highlight tiles at the top of the CV.
     highlights: [
@@ -144,96 +144,7 @@ window.PORTFOLIO = {
       { heading: "Design & motion", items: ["Figma", "Adobe Photoshop", "Adobe After Effects", "Cavalry", "Adobe Illustrator", "Affinity"] },
       { heading: "Illustration & 3D", items: ["Procreate", "Autodesk Maya"] },
       { heading: "Languages", items: ["Spanish — native", "English — full professional", "French — B2"] }
-    ],
-
-    // Spanish (Mexico) version, shown when the visitor picks "ES" on the CV screen.
-    // Same fields as above; anything left out falls back to the English one.
-    es: {
-      file: "assets/CV_AndreaZamudio2026_ES.pdf",
-      summary: "Desarrolladora de videojuegos especializada en UI/UX y programación orientada a objetos en C#. Diseño e implemento interfaces para videojuegos y apps de principio a fin en Unity y Unreal Engine, uniendo la estética con la funcionalidad.",
-      experience: [
-        {
-          role: "Artista Técnica de UI",
-          company: "Grayscale Interactive",
-          location: "Querétaro, México",
-          start: "2023", end: "2026",
-          points: [
-            "Diseñé y programé UI/UX en proyectos de alto perfil en Unity y Unreal Engine para clientes como Ford, NUPEC y Tec de Monterrey.",
-            "Diseñé y programé toda la UI de ClinicVET (NUPEC), una app veterinaria 3D en Unreal Engine para escritorio, tableta y móvil.",
-            "Creé una biblioteca de widgets de UI reutilizables en UMG y Blueprints, optimicé el rendimiento de la UI e implementé localización."
-          ]
-        },
-        {
-          role: "Associate Game Engineer",
-          company: "Designmatic",
-          location: "Remoto / Alemania",
-          start: "2024", end: "2025",
-          points: [
-            "Desarrollé mecánicas de juego y sistemas de UI con C# y Unity, incluyendo navegación con control/gamepad y localización.",
-            "Programé enemigos y peligros del entorno, como un enemigo de humo con efecto de shader a pantalla completa.",
-            "Participé en el pitch de “Ayna: Shattered Truth” para PlayStation en la GDC."
-          ]
-        },
-        {
-          role: "Becaria de Marketing Digital",
-          company: "Lab Mkt Digital, Tecnológico de Monterrey",
-          location: "Querétaro, México",
-          start: "2023", end: "",
-          points: [
-            "Creé contenido, gráficos y videos para redes sociales del Tec de Monterrey y Prepa Tec campus Querétaro."
-          ]
-        },
-        {
-          role: "Docente de Artes STEAM",
-          company: "UNESCO Center for Peace",
-          location: "Frederick, MD, EUA",
-          start: "2021", end: "2023",
-          points: [
-            "Dirigí programas internacionales de Arte y Tecnología avalados por el UNESCO Center for Peace."
-          ]
-        },
-        {
-          role: "Artista UI/UX",
-          company: "Tec Audio Coders",
-          location: "Puebla, México",
-          start: "2020", end: "2021",
-          points: [
-            "Diseñé interfaces y flujos interactivos para plugins de audio VST personalizados."
-          ]
-        }
-      ],
-      education: [
-        { title: "Licenciatura en Arte Digital, concentración en Desarrollo de Videojuegos", place: "Tecnológico de Monterrey", start: "2020", end: "2024" },
-        { title: "Especialización en C++ para Programación de Videojuegos", place: "U-Echo Training Center", start: "2024" },
-        { title: "Engineering Summer Academy at Penn — Gráficos por Computadora", place: "University of Pennsylvania", start: "2017" }
-      ],
-      focus: ["Diseño UI/UX", "Motion design", "Ilustración", "Programación de gameplay"],
-      highlights: [
-        { value: "2×", label: "Becaria de la Latam Video Games Federation — GDC 2024 y Gamescom 2026" },
-        { value: "GDC", label: "Pitch de “Ayna: Shattered Truth” para PlayStation" }
-      ],
-      awards: [
-        { title: "Beca completa — Gamescom", by: "Gamescom 2026", year: "2026", detail: "Otorgada por la Latam Video Games Federation." },
-        { title: "3er lugar, nivel estatal", by: "Concurso de cortometraje “Transparencia en Corto”", year: "2026", goto: "motion", cta: "Ver el corto" },
-        { title: "Viaje a Barcelona — Ganadora", by: "Concurso de motion graphics de American Eagle", year: "2026",
-          detail: "Gané con un video original de motion graphics.", goto: "motion", cta: "Ver el video" },
-        { title: "Beca GDC All-Access", by: "Game Developers Conference", year: "2024", detail: "Otorgada por la Latam Video Games Federation." },
-        { title: "Premios a la Excelencia Académica", by: "Tecnológico de Monterrey (EAAD)", year: "2021 — 2023",
-          items: ["Mejor juego en AR · 2023", "Mejor juego en VR · 2023", "Mejor juego en 3D · 2022", "Mejor proyecto de dibujo · 2021"] },
-        { title: "1er lugar, nivel estatal", by: "Concurso de cortometraje “Transparencia en Corto”", year: "2023", goto: "motion", cta: "Ver el corto" },
-        { title: "Artista seleccionada", by: "Intervención de arte urbano “Creajolote”", year: "2023", detail: "Comisionada por la Secretaría de la Juventud (SEJUVE).", goto: "illustration", cta: "Ver el arte" },
-        { title: "3er lugar", by: "1er Hackathon Digital Querétaro", year: "2022", detail: "Creé “Trayecto Q”, un prototipo de app móvil y demo interactivo." },
-        { title: "Finalista", by: "Concurso de Arte Urbano y Diseño “Distrito Sejuve”", year: "2022" },
-        { title: "Premio Nacional de Ilustración, 3er lugar", by: "“Creando Sabor Con Mis Monstruos”", year: "2019", detail: "Concurso nacional realizado junto con la exposición “En casa con mis monstruos” de Guillermo del Toro en Guadalajara, México.", cta: "Ver el arte" }
-      ],
-      extras: [
-        { heading: "Código", items: ["C#", "C++", "HTML", "CSS", "JavaScript"] },
-        { heading: "Motores", items: ["Unity", "Unreal Engine"] },
-        { heading: "Diseño y motion", items: ["Figma", "Adobe Photoshop", "Adobe After Effects", "Cavalry", "Adobe Illustrator", "Affinity"] },
-        { heading: "Ilustración y 3D", items: ["Procreate", "Autodesk Maya"] },
-        { heading: "Idiomas", items: ["Español — nativo", "Inglés — profesional completo", "Francés — B2"] }
-      ]
-    }
+    ]
   },
 
   /* ---------- Motion screen ----------
@@ -437,7 +348,7 @@ window.PORTFOLIO = {
     {
       id: "clinicvet",
       title: "ClinicVET",
-      year: 2023-2026,                                           // TODO: year(s) you worked on it
+      year: "2023 — 2026",                                      // TODO: year(s) you worked on it
       category: "ui",
       hue: 200,
       cover: "assets/projects/clinicvet/hero.webp",

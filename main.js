@@ -1,7 +1,84 @@
 (() => {
   "use strict";
 
-  const D = window.PORTFOLIO;
+  /* ================= Language (English / Español MX) =================
+   * ?lang=es in the URL, else the visitor's saved choice, else the browser language.
+   * Spanish content lives in data.es.js (window.PORTFOLIO_ES) and is merged over data.js:
+   * objects key by key, arrays of items with an `id` by id, other arrays item by item. */
+  const LANG = (() => {
+    let q = null, saved = null;
+    try { q = new URLSearchParams(location.search).get("lang"); } catch { /* no URL API */ }
+    try { saved = localStorage.getItem("lang"); } catch { /* storage unavailable */ }
+    const pick = (q === "es" || q === "en") ? q : saved || ((navigator.language || "").toLowerCase().startsWith("es") ? "es" : "en");
+    return pick === "es" && window.PORTFOLIO_ES ? "es" : "en";
+  })();
+  function mergeLang(base, over) {
+    if (over === undefined || over === null) return base;
+    if (Array.isArray(base) && Array.isArray(over)) {
+      if (base.some(x => x && typeof x === "object" && "id" in x)) {
+        return base.map(x => {
+          const o = x && over.find(y => y && y.id === x.id);
+          return o ? mergeLang(x, o) : x;
+        });
+      }
+      return base.map((x, i) => mergeLang(x, over[i]));
+    }
+    if (base && typeof base === "object" && !Array.isArray(base) && typeof over === "object" && !Array.isArray(over)) {
+      const out = { ...base };
+      for (const k of Object.keys(over)) out[k] = k in base ? mergeLang(base[k], over[k]) : over[k];
+      return out;
+    }
+    return over;
+  }
+  const D = LANG === "es" ? mergeLang(window.PORTFOLIO, window.PORTFOLIO_ES) : window.PORTFOLIO;
+  document.documentElement.lang = LANG === "es" ? "es-MX" : "en";
+
+  // Built-in interface text. English is the key; {0}, {1} are filled in by T().
+  const ES = {
+    "Sound effects on": "Efectos de sonido activados", "Sound effects off": "Efectos de sonido desactivados",
+    "Switch to light mode": "Cambiar a modo claro", "Switch to dark mode": "Cambiar a modo oscuro",
+    "Video coming soon": "Video próximamente", "View full size: {0}": "Ver en tamaño completo: {0}", "image": "imagen",
+    "Video": "Video", "video": "video", "Play video: {0}": "Reproducir video: {0}", "Media": "Multimedia",
+    "Previous": "Anterior", "Next": "Siguiente", "Show {0}: {1}": "Mostrar {0}: {1}",
+    "Page": "Página", "Pages": "Páginas", "▶ Film": "▶ Corto", "Storyboard": "Storyboard",
+    "Open →": "Abrir →", "Role": "Rol", "Studio": "Estudio", "Year": "Año", "Tools": "Herramientas",
+    "More coming soon.": "Próximamente más.", "Projects on this page": "Proyectos en esta página",
+    "Try it yourself": "Pruébalo tú", "Next →": "Siguiente →",
+    "Previous project: {0}": "Proyecto anterior: {0}", "Next project: {0}": "Siguiente proyecto: {0}",
+    "Open project →": "Ver proyecto →", "Step": "Paso", "Step {0} of {1}": "Paso {0} de {1}",
+    "Slide to see the process happen": "Desliza para ver el proceso", "Keep playing animation": "Repetir animación",
+    "Processes": "Procesos", "Animations": "Animaciones", "Dark": "Oscuro", "Light": "Claro", "Colour": "Color",
+    "Try me": "¡Pruébame!", "Icon set": "Set de íconos", "{0} icons": "{0} íconos", "Background": "Fondo", "Icon size": "Tamaño de ícono",
+    "Email {0}": "Correo {0}", "Play {0}": "Reproducir {0}", "{0}. View larger.": "{0}. Ver más grande.",
+    "Copy email": "Copiar correo", "Copied {0} to clipboard.": "Se copió {0} al portapapeles.", "Email: {0}": "Correo: {0}",
+    "Send email": "Enviar correo", "Download CV": "Descargar CV", "Main menu": "Menú principal",
+    "← All UI work": "← Todo el trabajo de UI", "← All projects": "← Todos los proyectos",
+    "Browse": "Explorar", "Close": "Cerrar", "Start": "Iniciar", "Move": "Mover", "Open": "Abrir", "Back": "Volver", "Next item": "Siguiente elemento",
+    "Skip →": "Saltar →", "Intro animation": "Animación de introducción",
+    // index.html
+    "Skip to content": "Saltar al contenido", "Dark mode": "Modo oscuro", "Sound effects": "Efectos de sonido", "Menu": "Menú",
+    "Main": "Principal", "Sections": "Secciones", "Selected work": "Trabajo destacado", "All projects →": "Todos los proyectos →",
+    "Built by hand — HTML, CSS, JS": "Hecho a mano — HTML, CSS, JS", "Projects": "Proyectos", "Filter projects": "Filtrar proyectos",
+    "Interfaces I designed and built, from game HUDs and menus to apps.": "Interfaces que diseñé y construí, desde HUDs y menús de videojuegos hasta apps.",
+    "Project details": "Detalles del proyecto", "More projects": "Más proyectos", "Previous project": "Proyecto anterior", "Next project": "Siguiente proyecto",
+    "Motion graphics and short film.": "Motion graphics y cortometraje.", "From projects": "De mis proyectos",
+    "Animation work from my project pages.": "Animación de las páginas de mis proyectos.", "Illustration": "Ilustración",
+    "Skills": "Habilidades", "What I do, and the work that backs it up.": "Lo que hago y el trabajo que lo respalda.", "Toolbox": "Herramientas",
+    "Experience": "Experiencia", "Awards & honours": "Premios y reconocimientos", "Contact": "Contacto",
+    "Language": "Idioma", "Switch to Spanish": "Ver en español", "Switch to English": "View in English",
+    "Portfolio — game UI/UX, motion graphics and illustration.": "Portafolio — UI/UX para videojuegos y apps, motion graphics e ilustración."
+  };
+  const T = (s, ...args) => {
+    const out = LANG === "es" && ES[s] != null ? ES[s] : s;
+    return args.length ? out.replace(/\{(\d)\}/g, (_, i) => args[i]) : out;
+  };
+  // index.html: elements marked data-i18n (text), data-i18n-aria (aria-label), data-i18n-title (title)
+  if (LANG === "es") {
+    document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T(el.textContent.trim()); });
+    document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", T(el.getAttribute("aria-label"))); });
+    const md = document.querySelector('meta[name="description"]');
+    if (md) md.content = T(md.content);
+  }
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -62,11 +139,30 @@
   function setSound(on) {
     Sound.on = on;
     soundBtn.setAttribute("aria-pressed", String(on));
-    soundBtn.title = on ? "Sound effects on" : "Sound effects off";
+    soundBtn.title = T(on ? "Sound effects on" : "Sound effects off");
     storage.set("sound", on ? "on" : "off");
   }
   soundBtn.addEventListener("click", () => { Sound.init(); setSound(!Sound.on); Sound.select(); });
   setSound(Sound.on);
+
+  // EN | ES switch (top bar and CV screen). Changing language reloads the page on the same screen.
+  function setLang(id) {
+    if (id === LANG) return;
+    storage.set("lang", id);
+    const url = new URL(location.href);
+    if (url.searchParams.has("lang")) { url.searchParams.delete("lang"); location.replace(url.toString()); }
+    else location.reload();
+  }
+  function langSwitch(extraClass = "") {
+    const seg = h("div", { class: `tab-row lang-switch ${extraClass}`.trim(), role: "group", "aria-label": T("Language") });
+    for (const [id, label, full] of [["en", "EN", "English"], ["es", "ES", "Español (México)"]]) {
+      const b = h("button", { class: "tab", "data-nav": true, "aria-pressed": String(id === LANG), "aria-label": full, title: full, lang: id === "es" ? "es-MX" : "en", text: label });
+      b.addEventListener("click", () => setLang(id));
+      seg.append(b);
+    }
+    return seg;
+  }
+  if (window.PORTFOLIO_ES) document.querySelector(".topbar-actions")?.prepend(langSwitch("top-lang"));
 
   // Light / dark theme (light by default; the choice is remembered in this browser)
   const themeBtn = $("#theme-toggle");
@@ -74,7 +170,7 @@
   function setTheme(dark) {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     themeBtn.setAttribute("aria-pressed", String(dark));
-    themeBtn.title = dark ? "Switch to light mode" : "Switch to dark mode";
+    themeBtn.title = T(dark ? "Switch to light mode" : "Switch to dark mode");
     themeMeta?.setAttribute("content", dark ? "#141217" : "#f5f2ec");
     document.dispatchEvent(new Event("themechange"));
   }
@@ -376,7 +472,7 @@
       c.fillStyle = "rgba(255,255,255,0.25)"; c.fillRect(48, H - 54, W - 96, 4);
       c.fillStyle = "rgba(255,255,255,0.9)"; c.fillRect(48, H - 54, (W - 96) * p, 4);
       c.font = "600 22px Inter, system-ui, sans-serif";
-      c.fillText("Video coming soon", 48, H - 76);
+      c.fillText(T("Video coming soon"), 48, H - 76);
     };
     if (animate) Loops.add(cv, draw); else draw(1400);
     return cv;
@@ -430,20 +526,20 @@
     const kind = kindOf(item.src);
     const alt = item.alt ?? item.caption ?? "";
     if (kind === "image") {
-      const b = h("button", { class: "stage-zoom", "data-nav": true, "aria-label": `View full size: ${alt || "image"}` },
+      const b = h("button", { class: "stage-zoom", "data-nav": true, "aria-label": T("View full size: {0}", alt || T("image")) },
         h("img", { src: item.src, alt }));
       b.addEventListener("click", () => opts.zoom?.(i));
       return b;
     }
     if (kind === "video") {
-      const v = h("video", { src: item.src, controls: true, playsinline: true, preload: "metadata", "aria-label": alt || "Video" });
+      const v = h("video", { src: item.src, controls: true, playsinline: true, preload: "metadata", "aria-label": alt || T("Video") });
       if (item.poster) v.poster = item.poster;
       if (opts.autoplay) v.autoplay = true;
       return v;
     }
     if (kind === "youtube" || kind === "vimeo") {
       const yt = ytId(item.src), vm = vimeoId(item.src);
-      const b = h("button", { class: "embed-poster", "data-nav": true, "aria-label": `Play video: ${alt || "video"}` },
+      const b = h("button", { class: "embed-poster", "data-nav": true, "aria-label": T("Play video: {0}", alt || T("video")) },
         item.poster ? h("img", { src: item.poster, alt: "" })
           : yt ? h("img", { src: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, alt: "" })
           : (opts.placeholder?.(item, i, true) ?? motionCanvas(item.caption ?? "video", item.hue)),
@@ -479,13 +575,13 @@
    */
   const viewers = [];
   function Viewer(slot, items, opts = {}) {
-    const label = opts.label ?? "Media";
+    const label = opts.label ?? T("Media");
     const stage = h("div", { class: "viewer-stage" });
     const caption = h("p", { class: "viewer-caption", "aria-live": "polite" });
     const extLink = h("a", { class: "btn viewer-ext", "data-nav": true, target: "_blank", rel: "noopener", hidden: true });
     const count = h("span", { class: "viewer-count" });
-    const prev = h("button", { class: "icon-btn", "data-nav": true, "aria-label": `Previous ${label.toLowerCase()}`, text: "←" });
-    const next = h("button", { class: "icon-btn", "data-nav": true, "aria-label": `Next ${label.toLowerCase()}`, text: "→" });
+    const prev = h("button", { class: "icon-btn", "data-nav": true, "aria-label": `${T("Previous")} · ${label}`, text: "←" });
+    const next = h("button", { class: "icon-btn", "data-nav": true, "aria-label": `${T("Next")} · ${label}`, text: "→" });
     const thumbs = h("div", { class: "viewer-thumbs", role: "group", "aria-label": `${label} — choose one` });
     const multi = items.length > 1;
     const root = h("div", { class: "viewer" }, stage,
@@ -505,7 +601,7 @@
       else if (kind === "video") art = h("video", { src: `${item.src}#t=0.1`, muted: true, preload: "metadata", tabindex: "-1" });
       else art = opts.placeholder(item, i, false);
       const isVideo = kind === "video" || kind === "youtube" || kind === "vimeo" || item.kind === "video";
-      const b = h("button", { class: "viewer-thumb", "data-nav": true, "aria-label": `Show ${i + 1}: ${item.caption || label}` },
+      const b = h("button", { class: "viewer-thumb", "data-nav": true, "aria-label": T("Show {0}: {1}", i + 1, item.caption || label) },
         h("span", { class: "viewer-thumb-art" }, art, isVideo ? h("span", { class: "thumb-play", "aria-hidden": "true" }) : null),
         opts.thumbText ? opts.thumbText(item) : null);
       b.addEventListener("click", () => set(i));
@@ -562,16 +658,16 @@
     const pages = it.pages ?? [];
     if (pages.length) {
       const tabs = [
-        h("button", { class: "lb-extra main", "data-nav": true, "aria-pressed": "true" }, h("span", { text: it.mainLabel ?? "▶ Film" })),
-        ...pages.map((src, k) => h("button", { class: "lb-extra", "data-nav": true, "aria-pressed": "false", "aria-label": `${it.pagesLabel ?? "Page"} ${k + 1}` },
+        h("button", { class: "lb-extra main", "data-nav": true, "aria-pressed": "true" }, h("span", { text: it.mainLabel ?? T("▶ Film") })),
+        ...pages.map((src, k) => h("button", { class: "lb-extra", "data-nav": true, "aria-pressed": "false", "aria-label": `${it.pagesLabel ?? T("Page")} ${k + 1}` },
           h("img", { src, alt: "", loading: "lazy" })))
       ];
       tabs.forEach((b, k) => b.addEventListener("click", () => {
         tabs.forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-        $("#lb-media").replaceChildren(k ? h("img", { class: "lb-page", src: pages[k - 1], alt: `${it.pagesLabel ?? "Page"} ${k}` }) : it.render());
+        $("#lb-media").replaceChildren(k ? h("img", { class: "lb-page", src: pages[k - 1], alt: `${it.pagesLabel ?? T("Page")} ${k}` }) : it.render());
         Sound.tone(880, 0.05, "sine", 0.03);
       }));
-      extras.replaceChildren(h("p", { class: "lb-extras-label", text: it.pagesLabel ?? "Pages" }), h("div", { class: "lb-extras-row" }, ...tabs));
+      extras.replaceChildren(h("p", { class: "lb-extras-label", text: it.pagesLabel ?? T("Pages") }), h("div", { class: "lb-extras-row" }, ...tabs));
     } else extras.replaceChildren();
     extras.hidden = !pages.length;
     $("#lb-count").textContent = `${lbIdx + 1} / ${lbList.length}`;
@@ -592,12 +688,7 @@
           open: "Abrir", at: "en", langLabel: "Idioma del CV" }
   };
   const downloadIcon = '<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2v8m0 0 3.5-3.5M8 10 4.5 6.5M2.5 13.5h11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  // The English CV is the base; cv.es overrides any field it defines.
-  const cvFor = lang => {
-    const { es, ...en } = D.cv;
-    return lang === "es" && es ? { ...en, ...es } : en;
-  };
-  let cvLang = D.cv?.es && storage.get("cv-lang") === "es" ? "es" : "en";
+  const cvLang = LANG;   // D.cv already holds the Spanish CV when the site is in Spanish
 
   function cvBtn(cv, t, extraClass = "") {
     const a = h("a", { class: `btn cv-btn ${extraClass}`.trim(), "data-nav": true, href: cv.file, download: true });
@@ -608,26 +699,12 @@
   }
 
   function renderCV() {
-    const cv = cvFor(cvLang), t = CV_UI[cvLang];
+    const cv = D.cv, t = CV_UI[cvLang];
     const hasPDF = !!cv.file;
-    $("#screen-cv").setAttribute("lang", cvLang === "es" ? "es-MX" : "en");
 
     const actions = $("#cv-head-actions");
     actions.replaceChildren();
-    if (D.cv.es) {
-      const seg = h("div", { class: "tab-row cv-lang", role: "group", "aria-label": t.langLabel });
-      for (const [id, label, full] of [["en", "EN", "English"], ["es", "ES", "Español (México)"]]) {
-        const b = h("button", { class: "tab", "data-nav": true, "aria-pressed": String(id === cvLang), "aria-label": full, title: full, lang: id === "es" ? "es-MX" : "en", text: label });
-        b.addEventListener("click", () => {
-          if (id === cvLang) return;
-          cvLang = id; storage.set("cv-lang", id); Sound.move?.();
-          renderCV();
-          $(`.cv-lang [aria-pressed="true"]`)?.focus();
-        });
-        seg.append(b);
-      }
-      actions.append(seg);
-    }
+    if (window.PORTFOLIO_ES) actions.append(langSwitch("cv-lang"));
     if (hasPDF) actions.append(cvBtn(cv, t, "primary"));
 
     const summary = $("#cv-summary");
@@ -757,7 +834,7 @@
         h("span", { class: "level-summary", text: p.summary }),
         h("span", { class: "level-meta" },
           h("span", { text: [labelFor(p.category), p.year].filter(Boolean).join(" · ") }),
-          h("span", { class: "level-cta", "aria-hidden": "true", text: "Open →" }))));
+          h("span", { class: "level-cta", "aria-hidden": "true", text: T("Open →") }))));
     card.style.animationDelay = `${i * 60}ms`;
     return card;
   }
@@ -806,13 +883,13 @@
       h("span", { class: "tool-name", text: name }));
   }
   function projectInfo(p) {
-    const facts = [["role", "Role", p.role], ["studio", "Studio", p.studio], ["year", "Year", p.year]]
+    const facts = [["role", T("Role"), p.role], ["studio", T("Studio"), p.studio], ["year", T("Year"), p.year]]
       .filter(([, , v]) => v)
       .map(([k, label, v]) => h("li", { class: "info-fact" },
         h("span", { class: "info-icon" }, icon(k)),
         h("span", {}, h("small", { text: label }), h("strong", { text: v }))));
     const tools = p.tools?.length
-      ? [h("li", { class: "info-tools" }, h("small", { text: "Tools" }), h("ul", {}, ...p.tools.map(toolTile)))] : [];
+      ? [h("li", { class: "info-tools" }, h("small", { text: T("Tools") }), h("ul", {}, ...p.tools.map(toolTile)))] : [];
     return [...facts, ...tools];
   }
 
@@ -902,7 +979,7 @@
     // Media inside a part: images zoom in the lightbox, videos play in place
     const partMedia = (m, list) => {
       if (kindOf(m.src) === "image") {
-        const b = h("button", { class: "stack-img", "data-nav": true, "aria-label": `View full size: ${m.caption || p.title}` },
+        const b = h("button", { class: "stack-img", "data-nav": true, "aria-label": T("View full size: {0}", m.caption || p.title) },
           h("img", { src: m.src, alt: m.alt ?? m.caption ?? "", loading: "lazy" }));
         const imgs = list.filter(x => kindOf(x.src) === "image");
         b.addEventListener("click", () => openLightbox(imgs.map(x => ({
@@ -926,9 +1003,9 @@
         pt.media?.length ? h("div", { class: "part-media" }, ...pt.media.map(m => partMedia(m, pt.media))) : null,
         pt.icons?.files?.length ? iconBoard(pt.icons) : null,
         ...own.map(renderSection),
-        empty ? h("p", { class: "part-empty", text: "More coming soon." }) : null);
+        empty ? h("p", { class: "part-empty", text: T("More coming soon.") }) : null);
     };
-    const partNav = parts && h("nav", { class: "part-nav", "aria-label": "Projects on this page" },
+    const partNav = parts && h("nav", { class: "part-nav", "aria-label": T("Projects on this page") },
       ...parts.map((pt, i) => {
         const b = h("button", { class: "part-chip", "data-nav": true },
           h("small", { text: String(i + 1).padStart(2, "0") }), h("span", { text: pt.title }));
@@ -940,7 +1017,7 @@
       ...(parts ? [partNav, ...parts.map(renderPart)] : sections.map(renderSection)),
       ...(mainLink ? [h("aside", { class: "cta-banner" },
         h("div", {},
-          h("p", { class: "cta-banner-title", text: p.ctaTitle ?? "Try it yourself" }),
+          h("p", { class: "cta-banner-title", text: p.ctaTitle ?? T("Try it yourself") }),
           p.ctaText ? h("p", { class: "cta-banner-text", text: p.ctaText }) : null),
         h("div", { class: "cta-banner-actions" },
           linkBtn(mainLink, "btn cta-btn"),
@@ -958,7 +1035,7 @@
     $("#project-stack").replaceChildren(...media.map(m => {
       let el;
       if (kindOf(m.src) === "image") {
-        el = h("button", { class: "stack-img", "data-nav": true, "aria-label": `View full size: ${m.caption || p.title}` },
+        el = h("button", { class: "stack-img", "data-nav": true, "aria-label": T("View full size: {0}", m.caption || p.title) },
           h("img", { src: m.src, alt: m.alt ?? m.caption ?? "", loading: "lazy" }));
         el.addEventListener("click", () => openLightbox(images.map(x => ({
           render: () => h("img", { src: x.src, alt: x.alt ?? x.caption ?? "" }),
@@ -976,15 +1053,15 @@
     const next = $("#project-next");
     toProject(next, nextP);
     next.replaceChildren(
-      h("span", { class: "ap-next-text" }, h("small", { text: "Next →" }), h("strong", { text: nextP.title })),
+      h("span", { class: "ap-next-text" }, h("small", { text: T("Next →") }), h("strong", { text: nextP.title })),
       h("span", { class: "ap-next-art" }, projectCover(nextP)));
     const prevP = D.projects[(k - 1 + D.projects.length) % D.projects.length];
     const prevArrow = $("#project-prev");
     toProject(prevArrow, prevP);
-    prevArrow.setAttribute("aria-label", `Previous project: ${prevP.title}`);
+    prevArrow.setAttribute("aria-label", T("Previous project: {0}", prevP.title));
     const arrow = $("#project-arrow");
     toProject(arrow, nextP);
-    arrow.setAttribute("aria-label", `Next project: ${nextP.title}`);
+    arrow.setAttribute("aria-label", T("Next project: {0}", nextP.title));
     $("#project-more").replaceChildren(...D.projects.filter(q => q !== p && q !== nextP).map(q => {
       const a = h("a", { class: "ap-more-item", "data-nav": true, title: q.title, "aria-label": q.title }, projectCover(q));
       toProject(a, q);
@@ -1012,7 +1089,7 @@
         h("span", { class: "ui-group-text" },
           h("small", { text: [g.p.studio, g.p.year].filter(Boolean).join(" · ") }),
           h("strong", { text: g.p.title })),
-        h("span", { class: "ui-group-cta", text: "Open project →" })),
+        h("span", { class: "ui-group-cta", text: T("Open project →") })),
       g.normal.length ? h("ul", { class: "highlights" }, ...g.normal.map((c, i) => card(c, i + 1))) : null,
       g.screens.length ? h("ul", { class: "highlights screens" }, ...g.screens.map(c => card(c))) : null,
       g.flipbooks.length ? flipbookPlayer(g.flipbooks) : null)));
@@ -1074,10 +1151,10 @@
     const readyOf = item => item._ready ??= Promise.all(sheetsOf(item).map(im => im.decode().catch(() => {})));
     const stage = h("div", { class: "fb-stage", role: "img" }, frameEl);
     const caption = h("p", { class: "fb-caption", "aria-live": "polite" });
-    const slider = h("input", { class: "fb-slider", type: "range", min: "0", value: "0", step: "1", "data-nav": true, "aria-label": "Step" });
+    const slider = h("input", { class: "fb-slider", type: "range", min: "0", value: "0", step: "1", "data-nav": true, "aria-label": T("Step") });
     const dots = h("div", { class: "fb-dots", "aria-hidden": "true" });
-    const prevBtn = h("button", { class: "fb-btn", "data-nav": true, text: "Previous" });
-    const nextBtn = h("button", { class: "fb-btn", "data-nav": true, text: "Next" });
+    const prevBtn = h("button", { class: "fb-btn", "data-nav": true, text: T("Previous") });
+    const nextBtn = h("button", { class: "fb-btn", "data-nav": true, text: T("Next") });
     const keep = h("input", { type: "checkbox", class: "fb-keep-box", "data-nav": true });
     keep.checked = false;
     const stepCount = h("span", { class: "fb-count" });
@@ -1134,7 +1211,7 @@
       [...dots.children].forEach((d, i) => d.classList.toggle("done", i <= step));
       prevBtn.disabled = step === 0;
       nextBtn.disabled = step === n - 1;
-      stepCount.textContent = n > 1 ? `Step ${step + 1} of ${n}` : "";
+      stepCount.textContent = n > 1 ? T("Step {0} of {1}", step + 1, n) : "";
       caption.textContent = fb.labels[step] ?? "";
       caption.hidden = !caption.textContent;
     }
@@ -1176,15 +1253,15 @@
     const root = h("div", { class: "flipbook" },
       h("div", { class: "fb-main" },
         h("div", { class: "fb-head" },
-          h("p", { class: "fb-label" }, h("small", { text: "Slide to see the process happen" }), title),
+          h("p", { class: "fb-label" }, h("small", { text: T("Slide to see the process happen") }), title),
           stepCount),
         stepRow,
         stage,
         caption,
-        h("label", { class: "fb-keep" }, keep, h("span", { text: "Keep playing animation" }))),
+        h("label", { class: "fb-keep" }, keep, h("span", { text: T("Keep playing animation") }))),
       h("div", { class: "fb-side" },
-        h("p", { class: "fb-side-title", text: "Processes" }),
-        h("div", { class: "fb-tabs", role: "group", "aria-label": "Animations" }, ...tabs)));
+        h("p", { class: "fb-side-title", text: T("Processes") }),
+        h("div", { class: "fb-tabs", role: "group", "aria-label": T("Animations") }, ...tabs)));
     new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; })).observe(root);
     pick(0);
     return root;
@@ -1199,7 +1276,7 @@
     .map((w, i) => ICON_WORDS[w.toLowerCase()] ?? (i ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1)))
     .join(" ");
   function iconBoard(set) {
-    const BGS = [["dark", "Dark"], ["light", "Light"], ["brand", "Colour"]];
+    const BGS = [["dark", T("Dark")], ["light", T("Light")], ["brand", T("Colour")]];
     const SIZES = [24, 48, 96];
     const board = h("div", { class: "iconboard", "data-bg": "brand", style: "--size:48px" });
     const glyph = (name, cls = "ib-glyph") =>
@@ -1234,7 +1311,7 @@
     show(set.files[0]);
 
     // "Try me": a quick wave across the grid, each icon popping and showing in the big preview.
-    const tryBtn = h("button", { class: "ib-try", "data-nav": true, text: "Try me" });
+    const tryBtn = h("button", { class: "ib-try", "data-nav": true, text: T("Try me") });
     let tour = 0;
     // Jump out once the board scrolls into view.
     new IntersectionObserver((entries, io) => {
@@ -1257,9 +1334,9 @@
 
     board.append(
       h("div", { class: "ib-bar" },
-        h("p", { class: "ib-title" }, h("span", { text: set.title ?? "Icon set" }), h("small", { text: `${set.files.length} icons` })),
-        seg("Background", BGS, 2, v => { board.dataset.bg = v; }),
-        seg("Icon size", SIZES.map(s => [s, `${s}px`]), 1, v => { board.style.setProperty("--size", `${v}px`); })),
+        h("p", { class: "ib-title" }, h("span", { text: set.title ?? T("Icon set") }), h("small", { text: T("{0} icons", set.files.length) })),
+        seg(T("Background"), BGS, 2, v => { board.dataset.bg = v; }),
+        seg(T("Icon size"), SIZES.map(s => [s, `${s}px`]), 1, v => { board.style.setProperty("--size", `${v}px`); })),
       h("div", { class: "ib-body" }, focus, h("ul", { class: "ib-grid" }, ...tiles)));
     // The Try me button sits outside the board, so it's clear at a glance that the board is interactive.
     return h("div", { class: "ib-wrap" }, tryBtn, board);
@@ -1294,7 +1371,7 @@
         h("p", { class: "footer-name", text: D.name }),
         h("p", { class: "footer-role", text: D.role })),
       h("div", { class: "footer-links" },
-        c.email ? iconLink(`Email ${c.email}`, `mailto:${c.email}`) : null,
+        c.email ? iconLink(T("Email {0}", c.email), `mailto:${c.email}`) : null,
         ...(c.links ?? []).map(l => iconLink(l.label, l.url))),
       h("p", { class: "footer-copy", text: `© ${new Date().getFullYear()} ${D.name}` }));
   }
@@ -1308,7 +1385,7 @@
   const openReel = i => openLightbox(MOTION.reel.map(r => ({
     render: () => h("div", { class: "lb-video" }, mediaEl({ src: r.video, poster: r.poster, alt: r.title, kind: "video" }, 0,
       { autoplay: true, placeholder: (it, k, big) => motionCanvas(r.title, r.hue, big) })),
-    kicker: reelCtx(r), title: r.title, award: r.award, note: r.description ?? "", pages: r.storyboard, pagesLabel: "Storyboard"
+    kicker: reelCtx(r), title: r.title, award: r.award, note: r.description ?? "", pages: r.storyboard, pagesLabel: T("Storyboard")
   })), i);
   // Silent hover preview for a motion piece: a short local clip if there is one, otherwise the YouTube video (muted, no controls).
   const hoverPreviews = matchMedia("(hover: hover) and (pointer: fine)").matches && !reduceMotion;
@@ -1337,7 +1414,7 @@
       : yt ? h("img", { src: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, alt: "", loading: "lazy" })
       : isVideoFile(r.video) ? h("video", { src: `${r.video}#t=0.1`, muted: true, preload: "metadata", tabindex: "-1" })
       : motionCanvas(r.title, r.hue, false);
-    const b = h("button", { class: "motion-tile", "data-nav": true, "aria-label": `Play ${r.title}` },
+    const b = h("button", { class: "motion-tile", "data-nav": true, "aria-label": T("Play {0}", r.title) },
       h("span", { class: "motion-tile-art" }, art, h("span", { class: "play-btn small", "aria-hidden": "true" })),
       h("span", { class: "motion-tile-text" },
         h("small", { text: reelCtx(r) }),
@@ -1389,7 +1466,7 @@
     }));
   });
   $("#gallery").append(...ILLU.pieces.map((item, i) => {
-    const b = h("button", { class: "art", "data-nav": true, style: `--i:${i}; --r:${item.ratio || 1}`, "aria-label": `${item.title}${item.award ? `, ${item.award}` : ""}. View larger.` },
+    const b = h("button", { class: "art", "data-nav": true, style: `--i:${i}; --r:${item.ratio || 1}`, "aria-label": T("{0}. View larger.", `${item.title}${item.award ? `, ${item.award}` : ""}`) },
       artFor(item),
       item.award ? h("span", { class: "art-award", "aria-hidden": "true", text: `✦ ${item.award}` }) : null,
       item.sticker ? h("span", { class: "sticker", text: item.sticker }) : null,
@@ -1436,22 +1513,22 @@
   /* ================= Contact ================= */
   const toast = $("#contact-toast");
   $("#contact-lead").textContent = D.contact.lead;
-  const copyBtn = h("button", { class: "btn primary", "data-nav": true, text: "Copy email" });
+  const copyBtn = h("button", { class: "btn primary", "data-nav": true, text: T("Copy email") });
   copyBtn.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(D.contact.email);
-      toast.textContent = `Copied ${D.contact.email} to clipboard.`;
+      toast.textContent = T("Copied {0} to clipboard.", D.contact.email);
       const r = copyBtn.getBoundingClientRect();
       FX.burst(r.left + r.width / 2, r.top + r.height / 2, 70, { spread: 1.2, power: 11 });
       Sound.start();
     } catch {
-      toast.textContent = `Email: ${D.contact.email}`;
+      toast.textContent = T("Email: {0}", D.contact.email);
     }
   });
   $("#contact-actions").append(
     copyBtn,
-    h("a", { class: "btn", "data-nav": true, href: `mailto:${D.contact.email}`, text: "Send email" }),
-    D.cv?.file ? cvBtn(cvFor("en"), { download: "Download CV" }) : null,
+    h("a", { class: "btn", "data-nav": true, href: `mailto:${D.contact.email}`, text: T("Send email") }),
+    D.cv?.file ? cvBtn(D.cv, { download: T("Download CV") }) : null,
     ...D.contact.links.map(l => iconLink(l.label, l.url, "btn icon-btn")));
 
   /* ================= Overlay (lightbox) ================= */
@@ -1493,7 +1570,7 @@
 
   function screenLabel(id) {
     if (id === "title") return null;
-    if (id === "menu") return "Main menu";
+    if (id === "menu") return T("Main menu");
     if (id === "project") return currentProject?.title;
     return D.menu.find(m => m.id === id)?.label ?? id;
   }
@@ -1535,7 +1612,7 @@
     const backLink = $("#screen-project .back-link");
     backLink.href = `#${listScreen}`;
     backLink.dataset.goto = listScreen;
-    backLink.textContent = listScreen === "ui" ? "← All UI work" : "← All projects";
+    backLink.textContent = T(listScreen === "ui" ? "← All UI work" : "← All projects");
     $$(".nav-link").forEach(a => {
       if (a.dataset.goto === navId) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
@@ -1652,10 +1729,10 @@
   function updatePrompts() {
     const g = GLYPHS[inputMode] ?? GLYPHS.kb;
     let list;
-    if (modalOpen) list = [["nav", "Browse"], ["back", "Close"]];
-    else if (current === "title") list = [["select", "Start"]];
-    else list = [["nav", "Move"], ["select", "Open"], ["back", "Back"]];
-    if (inputMode === "kb" && !modalOpen) list.push(["tab", "Next item"]);
+    if (modalOpen) list = [["nav", T("Browse")], ["back", T("Close")]];
+    else if (current === "title") list = [["select", T("Start")]];
+    else list = [["nav", T("Move")], ["select", T("Open")], ["back", T("Back")]];
+    if (inputMode === "kb" && !modalOpen) list.push(["tab", T("Next item")]);
     $("#prompts").replaceChildren(...list.map(([key, label]) =>
       h("span", { class: "prompt" }, h("kbd", { text: g[key] }), label)));
   }
@@ -1961,8 +2038,8 @@
     if (!src || seen || reduceMotion) return;
     try { sessionStorage.setItem("splash-seen", "1"); } catch {}
     const v = Object.assign(h("video", { src, autoplay: true, playsinline: true, preload: "auto", "aria-hidden": "true" }), { muted: true });
-    const skip = h("button", { class: "splash-skip", "data-nav": true, text: "Skip →" });
-    const el = h("div", { class: "splash", role: "dialog", "aria-label": "Intro animation", style: `background:${cfg.background ?? "#f5f2ec"}` }, v, skip);
+    const skip = h("button", { class: "splash-skip", "data-nav": true, text: T("Skip →") });
+    const el = h("div", { class: "splash", role: "dialog", "aria-label": T("Intro animation"), style: `background:${cfg.background ?? "#f5f2ec"}` }, v, skip);
     let done = false;
     const end = () => {
       if (done) return; done = true;
