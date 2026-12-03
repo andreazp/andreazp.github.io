@@ -549,14 +549,15 @@ window.PORTFOLIO = {
           points: [
             { title: "Visual identity", text: "Title card design for the game. Designed and rendered in Illustrator.s", media: "assets/projects/brewmasters/cover.jpeg" , tags: ["ui"] },      
             { title: "UI design and assets", text: "Designed game ready UI elements for VR interaction.", media: "assets/projects/brewmasters/ui.png" , tags: ["ui"] },
-            { title: "UI assets proposals", text: "UI asset proposals for the game: timer frames, coins and potion bottles, each explored with and without an outline.", media: "assets/projects/brewmasters/assets.jpeg", tags: ["ui"] },      
+            //{ title: "UI assets proposals", text: "UI asset proposals for the game: timer frames, coins and potion bottles, each explored with and without an outline.", media: "assets/projects/brewmasters/assets.jpeg", tags: ["ui"] },      
             { title: "Art direction", text: "Worked on the visual style and color palette for the game, visual inspiration and overall aesthetic.", media: "assets/projects/brewmasters/art.png" },
             { title: "3D assets and textures", text: "Worked on 3D assets, textures and materials for the game.", media: "assets/projects/brewmasters/models.png" }
           ]
         }
       ],
       media: [
-        { src: "https://youtu.be/7uF-FRlBHMY", caption: "Gameplay video" }
+        { src: "https://youtu.be/7uF-FRlBHMY", caption: "Gameplay video" },
+        { src: "assets/projects/brewmasters/assets.jpeg", caption: "UI assets design proposals" }
       ]
     },
     {

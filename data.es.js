@@ -362,14 +362,14 @@ window.PORTFOLIO_ES = {
           points: [
             { title: "Identidad visual", text: "Diseño de la portada del juego. Diseñada y renderizada en Illustrator." },
             { title: "Diseño de UI y assets", text: "Diseñé elementos de UI listos para el juego para interacción en VR." },
-            { title: "Propuestas de assets de UI", text: "Propuestas de assets de UI para el juego: marcos de temporizador, monedas y botellas de poción, cada uno explorado con y sin contorno." },
             { title: "Dirección de arte", text: "Trabajé en el estilo visual y la paleta de color del juego, la inspiración visual y la estética general." },
             { title: "Assets 3D y texturas", text: "Trabajé en assets 3D, texturas y materiales para el juego." }
           ]
         }
       ],
       media: [
-        { caption: "Video de gameplay" }
+        { caption: "Video de gameplay" },
+        { caption: "Propuestas de diseño de assets de UI" }
       ]
     },
     {
